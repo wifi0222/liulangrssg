@@ -76,12 +76,12 @@
         .camera-mockup {
             position: relative;
             width: 100%;
-            background: #a2c2fc; /* 浅天蓝色机身 */
-            border: 10px solid #e3f2fd; /* 冰蓝色边框 */
+            background: #a2c2fc; 
+            border: 10px solid #e3f2fd; 
             border-radius: 32px;
             box-shadow: 
                 0 15px 35px rgba(0,0,0,0.15), 
-                inset -5px -6px 0px #709cee, /* 深蓝色暗部阴影 */
+                inset -5px -6px 0px #709cee, 
                 inset 5px 6px 0px #fff;
             padding: 24px;
             box-sizing: border-box;
@@ -107,7 +107,7 @@
             right: 50px;
             width: 65px;
             height: 12px;
-            background: #54a0ff; /* 蓝色快门 */
+            background: #54a0ff; 
             border-radius: 8px 8px 0 0;
             border: 3px solid #e3f2fd;
             border-bottom: none;
@@ -120,7 +120,7 @@
             width: 100%;
             aspect-ratio: 4 / 3;
             background: #1a1a1a;
-            border: 8px solid #bde0fe; /* 浅蓝边框 */
+            border: 8px solid #bde0fe; 
             border-radius: 18px;
             overflow: hidden;
             box-shadow: inset 0 0 15px rgba(0,0,0,0.8);
@@ -311,7 +311,7 @@
         }
 
         .photo-slot.active {
-            border-color: #54a0ff; /* 激活时边框变天蓝色 */
+            border-color: #54a0ff; 
             background-color: #e8f0fe;
         }
 
@@ -409,7 +409,7 @@
     <p class="tips">下方控制栏：左边为倒计时拍照快门，右边为生成导出按钮。</p>
 
     <div class="main-layout">
-        <!-- 左侧面板（相机 + 滤镜选择卡 + 操作按钮） -->
+        <!-- 左侧面板 -->
         <div class="left-panel">
             <div class="camera-mockup">
                 <div class="camera-shutter-btn"></div>
@@ -427,7 +427,7 @@
                 </div>
             </div>
 
-            <!-- 控制面板：滤镜选择 + 双圆形控制按键 -->
+            <!-- 控制面板 -->
             <div class="control-panel">
                 <p class="filter-title">
                     <span>Camera Filter / 滤镜切换</span>
@@ -440,7 +440,6 @@
                     <button class="filter-btn" onclick="changeFilter('white', '冷白皙')">白皙</button>
                 </div>
 
-                <!-- 拍照键 与 生成键 并行排布（全图标无文字） -->
                 <div class="action-container">
                     <!-- 1. 拍照快门键 -->
                     <button id="capture-btn" class="btn-round btn-capture" onclick="startCaptureCountdown()" title="启动倒计时自拍">
@@ -454,7 +453,7 @@
             </div>
         </div>
 
-        <!-- 右侧面板（人生四格预览） -->
+        <!-- 右侧面板 -->
         <div class="right-panel">
             <div class="booth-container">
                 <div class="photo-slot slot-1 active" onclick="selectSlot(1)">
@@ -522,7 +521,14 @@
             activeFilter = filterClass;
         }
 
+        // 手机/电脑启动摄像头
         async function initCamera() {
+            // 安全上下文检查（手机端调用必须是 HTTPS 或本地 localhost）
+            if (window.location.protocol === 'file:' && /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)) {
+                showCameraError("⚠️ 手机端安全拦截<br>浏览器出于安全隐私保护，在手机上必须使用 <b>HTTPS协议</b> (加密网页) 才能启动摄像头。<br><br>💡 <b>解决方案</b>：请将本网页上传部署到 GitHub Pages、Vercel 或 Netlify 等免费平台运行。");
+                return;
+            }
+
             try {
                 const stream = await navigator.mediaDevices.getUserMedia({
                     video: { 
@@ -534,9 +540,20 @@
                 });
                 video.srcObject = stream;
             } catch (err) {
-                alert("无法访问摄像头，请检查权限。");
+                showCameraError(`⚠️ 摄像头打开失败：<br>${err.name}<br><br>请确认已在手机设置中允许当前浏览器访问相机，且无其他APP占用相机。`);
                 console.error(err);
             }
+        }
+
+        // 在取景器内直接打印报错信息的辅助函数
+        function showCameraError(msg) {
+            const viewfinder = document.querySelector('.camera-viewfinder');
+            viewfinder.style.display = 'flex';
+            viewfinder.style.justifyContent = 'center';
+            viewfinder.style.alignItems = 'center';
+            viewfinder.style.padding = '24px';
+            viewfinder.style.boxSizing = 'border-box';
+            viewfinder.innerHTML = `<div style="color: #ff477e; text-align: center; font-size: 13px; line-height: 1.6; font-weight: bold; text-shadow: 1px 1px 0px #fff;">${msg}</div>`;
         }
 
         function selectSlot(index) {
