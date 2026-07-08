@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>人生四格大头贴</title>
+    <!-- 引入 Font Awesome 图标库 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* ==================== Y2K 梦幻星空粉蓝背景 ==================== */
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: radial-gradient(circle, #e8cbf5 0%, #abcbff 100%);
+            background-attachment: fixed;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            margin: 0;
+            padding: 20px;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: "✨ 🎵 🌟 🎶 ✨ 💖";
+            position: absolute;
+            font-size: 28px;
+            color: rgba(255, 255, 255, 0.65);
+            word-spacing: 120px;
+            top: 8%;
+            left: 5%;
+            width: 90%;
+            pointer-events: none;
+            text-shadow: 0 0 10px rgba(255,255,255,0.8);
+        }
+
+        h2 {
+            color: #6c5ce7;
+            font-size: 30px;
+            text-shadow: 2px 2px 0px #fff;
+            margin-bottom: 5px;
+            z-index: 5;
+        }
+
+        .tips {
+            font-size: 14px;
+            color: #57606f;
+            margin-bottom: 25px;
+            z-index: 5;
+        }
+
+        /* 主体布局 */
+        .main-layout {
+            display: flex;
+            flex-direction: row;
+            gap: 40px;
+            align-items: flex-start;
+            justify-content: center;
+            max-width: 1000px;
+            width: 100%;
+            z-index: 5;
+        }
+
+        /* 左侧面板（相机 + 滤镜选择卡 + 操作按钮） */
+        .left-panel {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            flex: 1.2;
+            width: 100%;
+            max-width: 480px;
+        }
+
+        /* ==================== 纯 CSS 复古 Y2K 拍立得相机外壳（天蓝色系） ==================== */
+        .camera-mockup {
+            position: relative;
+            width: 100%;
+            background: #a2c2fc; /* 浅天蓝色机身 */
+            border: 10px solid #e3f2fd; /* 冰蓝色边框 */
+            border-radius: 32px;
+            box-shadow: 
+                0 15px 35px rgba(0,0,0,0.15), 
+                inset -5px -6px 0px #709cee, /* 深蓝色暗部阴影 */
+                inset 5px 6px 0px #fff;
+            padding: 24px;
+            box-sizing: border-box;
+        }
+
+        /* 闪光灯 */
+        .camera-flash {
+            position: absolute;
+            top: 15px;
+            left: 30px;
+            width: 55px;
+            height: 22px;
+            background: #e0f2fe;
+            border: 3px solid #adc9ff;
+            border-radius: 12px;
+            box-shadow: inset 1px 1px 4px rgba(255,255,255,0.8), 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        /* 快门装饰按钮 */
+        .camera-shutter-btn {
+            position: absolute;
+            top: -11px;
+            right: 50px;
+            width: 65px;
+            height: 12px;
+            background: #54a0ff; /* 蓝色快门 */
+            border-radius: 8px 8px 0 0;
+            border: 3px solid #e3f2fd;
+            border-bottom: none;
+            box-shadow: 0 -2px 5px rgba(0,0,0,0.1);
+        }
+
+        /* 取景器 */
+        .camera-viewfinder {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            background: #1a1a1a;
+            border: 8px solid #bde0fe; /* 浅蓝边框 */
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: inset 0 0 15px rgba(0,0,0,0.8);
+        }
+
+        #webcam {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scaleX(-1); 
+            transition: filter 0.3s ease;
+        }
+
+        /* 倒计时数字层 */
+        .countdown-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.4);
+            display: none; 
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+            font-size: 85px;
+            font-weight: bold;
+            z-index: 30;
+            text-shadow: 0 4px 10px rgba(0,0,0,0.5);
+        }
+
+        /* 贴纸 */
+        .sticker {
+            position: absolute;
+            z-index: 20;
+            filter: drop-shadow(2px 2px 0px rgba(0,0,0,0.15));
+            pointer-events: none;
+            user-select: none;
+        }
+        .sticker-cat { bottom: 10px; left: 15px; font-size: 45px; }
+        .sticker-rabbit { bottom: 10px; right: 15px; font-size: 45px; }
+        .sticker-star { top: 12px; right: 15px; font-size: 35px; animation: pulse 2s infinite alternate; }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.15); }
+        }
+
+        /* ==================== 滤镜与双圆形控制按钮块（左侧相机下方） ==================== */
+        .control-panel {
+            background: rgba(255, 255, 255, 0.75);
+            border: 3px solid #bde0fe;
+            border-radius: 20px;
+            padding: 16px;
+            width: 100%;
+            box-sizing: border-box;
+            box-shadow: inset -2px -2px 0px #fff, inset 2px 2px 0px #bde0fe, 0 8px 16px rgba(0,0,0,0.08);
+        }
+
+        .filter-title {
+            font-size: 15px;
+            font-weight: bold;
+            color: #6c5ce7;
+            margin: 0 0 10px 0;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .filter-options {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .filter-btn {
+            background: #fff;
+            border: 2px solid #bde0fe;
+            padding: 8px 2px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.2s;
+            text-align: center;
+            box-shadow: inset -1px -2px 0px rgba(0,0,0,0.05);
+        }
+
+        .filter-btn.active {
+            background-color: #54a0ff;
+            border-color: #54a0ff;
+            color: #fff;
+            box-shadow: none;
+        }
+
+        /* 拍照与生成并列圆形排布 */
+        .action-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 30px; 
+            margin-top: 10px;
+        }
+
+        /* 圆形按钮公共样式 */
+        .btn-round {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            border: 4px solid #fff;
+            font-size: 24px;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.15);
+        }
+
+        /* 1. 拍照键（绿色） */
+        .btn-capture {
+            background-color: #4cd137;
+        }
+        .btn-capture:hover { 
+            background-color: #44bd32; 
+            transform: scale(1.08); 
+        }
+        .btn-capture:disabled { 
+            background-color: #7f8c8d; 
+            opacity: 0.6;
+            transform: none;
+            cursor: not-allowed;
+        }
+
+        /* 2. 生成导出键（浅紫色） */
+        .btn-generate {
+            background-color: #9c88ff;
+        }
+        .btn-generate:hover { 
+            background-color: #8c7ae6; 
+            transform: scale(1.08); 
+        }
+
+        /* ==================== 右侧大预览纸框 ==================== */
+        .right-panel {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 0.8;
+        }
+
+        .booth-container {
+            position: relative;
+            width: 320px;
+            aspect-ratio: 1 / 2.9;
+            background-color: #ffffff;
+            box-shadow: 0 12px 36px rgba(0,0,0,0.15);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .template-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            pointer-events: none; 
+        }
+
+        .photo-slot {
+            position: absolute;
+            z-index: 1;
+            background-color: #e3d5ca;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            overflow: hidden;
+            border: 3px transparent solid;
+            transition: border-color 0.2s;
+            width: 84%;
+            height: 21%;
+            left: 8%;
+            box-sizing: border-box;
+        }
+
+        .photo-slot.active {
+            border-color: #54a0ff; /* 激活时边框变天蓝色 */
+            background-color: #e8f0fe;
+        }
+
+        .photo-slot img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* 四格模板定位 */
+        .slot-1 { top: 3.5%; }
+        .slot-2 { top: 25.0%; }
+        .slot-3 { top: 45.0%; }
+        .slot-4 { top: 66.0%; }
+
+        /* 滤镜定义 */
+        .filter-normal { filter: none; }
+        .filter-ss { filter: brightness(1.15) contrast(0.95) saturate(1.25); }
+        .filter-film { filter: sepia(0.35) contrast(1.2) saturate(1.3) hue-rotate(-10deg); }
+        .filter-white { filter: brightness(1.22) contrast(1.02) saturate(0.85) hue-rotate(5deg); }
+
+        /* ==================== 弹窗 Modal 样式 ==================== */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0, 0, 0, 0.85);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .modal.show { display: flex; }
+
+        .modal-content {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 12px;
+            max-width: 90%;
+            max-height: 80%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .modal-content img {
+            max-height: 60vh;
+            border-radius: 4px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .modal-tips {
+            font-size: 12px;
+            color: #888;
+            margin-top: 10px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .btn {
+            padding: 12px 28px;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        .btn-close { background-color: #6c757d; color: white; }
+        .btn-save { background-color: #28a745; color: white; }
+
+        @media (max-width: 768px) {
+            .main-layout {
+                flex-direction: column;
+                align-items: center;
+                gap: 20px;
+            }
+            .left-panel, .right-panel {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <h2>📷 人生四格大头贴 📷</h2>
+    <p class="tips">下方控制栏：左边为倒计时拍照快门，右边为生成导出按钮。</p>
+
+    <div class="main-layout">
+        <!-- 左侧面板（相机 + 滤镜选择卡 + 操作按钮） -->
+        <div class="left-panel">
+            <div class="camera-mockup">
+                <div class="camera-shutter-btn"></div>
+                <div class="camera-flash"></div>
+                
+                <!-- 镜头贴纸 -->
+                <div class="sticker sticker-cat">🐱</div>
+                <div class="sticker sticker-rabbit">🐰</div>
+                <div class="sticker sticker-star">✨</div>
+
+                <!-- 取景器 -->
+                <div class="camera-viewfinder">
+                    <video id="webcam" class="filter-normal" autoplay playsinline></video>
+                    <div id="countdown" class="countdown-overlay">3</div>
+                </div>
+            </div>
+
+            <!-- 控制面板：滤镜选择 + 双圆形控制按键 -->
+            <div class="control-panel">
+                <p class="filter-title">
+                    <span>Camera Filter / 滤镜切换</span>
+                    <span id="filter-display-name" style="color:#6c5ce7;">原片</span>
+                </p>
+                <div class="filter-options">
+                    <button class="filter-btn active" onclick="changeFilter('normal', '原片')">原片</button>
+                    <button class="filter-btn" onclick="changeFilter('ss', '柔美 SS')">SS</button>
+                    <button class="filter-btn" onclick="changeFilter('film', '复古胶片')">胶片</button>
+                    <button class="filter-btn" onclick="changeFilter('white', '冷白皙')">白皙</button>
+                </div>
+
+                <!-- 拍照键 与 生成键 并行排布（全图标无文字） -->
+                <div class="action-container">
+                    <!-- 1. 拍照快门键 -->
+                    <button id="capture-btn" class="btn-round btn-capture" onclick="startCaptureCountdown()" title="启动倒计时自拍">
+                        <i class="fa-solid fa-camera"></i>
+                    </button>
+                    <!-- 2. 合成导出键 -->
+                    <button id="generate-btn" class="btn-round btn-generate" onclick="generateFinalPhoto()" title="生成合并大头贴">
+                        <i class="fa-solid fa-arrow-up-from-bracket"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 右侧面板（人生四格预览） -->
+        <div class="right-panel">
+            <div class="booth-container">
+                <div class="photo-slot slot-1 active" onclick="selectSlot(1)">
+                    <span class="placeholder-text">第一张</span>
+                </div>
+                <div class="photo-slot slot-2" onclick="selectSlot(2)">
+                    <span class="placeholder-text">第二张</span>
+                </div>
+                <div class="photo-slot slot-3" onclick="selectSlot(3)">
+                    <span class="placeholder-text">第三张</span>
+                </div>
+                <div class="photo-slot slot-4" onclick="selectSlot(4)">
+                    <span class="placeholder-text">第四张</span>
+                </div>
+
+                <!-- 模板图片 -->
+                <img id="template-img" class="template-overlay" src="template.png" alt="模板">
+            </div>
+        </div>
+    </div>
+
+    <!-- 弹窗 -->
+    <div id="photo-modal" class="modal">
+        <div class="modal-content">
+            <img id="final-photo-img" src="" alt="最终大头贴">
+            <p class="modal-tips">💡 手机端用户可长按上方图片直接保存</p>
+        </div>
+        <div class="modal-buttons">
+            <button class="btn btn-close" onclick="closeModal()">返回修改</button>
+            <button class="btn btn-save" onclick="downloadImage()">保存到本地</button>
+        </div>
+    </div>
+
+    <script>
+        const video = document.getElementById('webcam');
+        const countdownEl = document.getElementById('countdown');
+        const captureBtn = document.getElementById('capture-btn');
+        const capturedImages = { 1: null, 2: null, 3: null, 4: null };
+        let currentSlot = 1;
+        let isCountingDown = false;
+        
+        let activeFilter = 'normal';
+
+        const canvasFilterRules = {
+            'normal': 'none',
+            'ss': 'brightness(115%) contrast(95%) saturate(125%)',
+            'film': 'sepia(35%) contrast(120%) saturate(130%) hue-rotate(-10deg)',
+            'white': 'brightness(122%) contrast(102%) saturate(85%) hue-rotate(5deg)'
+        };
+
+        function changeFilter(filterClass, displayName) {
+            if (isCountingDown) return;
+            
+            video.className = '';
+            video.classList.add(`filter-${filterClass}`);
+            
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if(btn.textContent.trim() === filterClass.toUpperCase() || (filterClass === 'normal' && btn.textContent === '原片')) {
+                    btn.classList.add('active');
+                }
+            });
+
+            document.getElementById('filter-display-name').textContent = displayName;
+            activeFilter = filterClass;
+        }
+
+        async function initCamera() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: { 
+                        width: { ideal: 640 }, 
+                        height: { ideal: 480 },
+                        facingMode: "user" 
+                    },
+                    audio: false
+                });
+                video.srcObject = stream;
+            } catch (err) {
+                alert("无法访问摄像头，请检查权限。");
+                console.error(err);
+            }
+        }
+
+        function selectSlot(index) {
+            if (isCountingDown) return;
+            
+            document.querySelectorAll('.photo-slot').forEach(slot => {
+                slot.classList.remove('active');
+            });
+            
+            currentSlot = index;
+            document.querySelector(`.slot-${index}`).classList.add('active');
+            
+            captureBtn.disabled = false;
+            captureBtn.style.opacity = '1';
+        }
+
+        // 倒计时拍照
+        function startCaptureCountdown() {
+            if (isCountingDown) return;
+            if (!video.srcObject) {
+                alert("摄像头未就绪");
+                return;
+            }
+
+            isCountingDown = true;
+            captureBtn.disabled = true;
+            captureBtn.style.opacity = '0.5'; 
+            
+            let timeLeft = 3; 
+            countdownEl.textContent = timeLeft;
+            countdownEl.style.display = 'flex';
+
+            const timer = setInterval(() => {
+                timeLeft--;
+                if (timeLeft > 0) {
+                    countdownEl.textContent = timeLeft;
+                } else {
+                    clearInterval(timer);
+                    countdownEl.style.display = 'none';
+                    takeSnapshot();
+                }
+            }, 1000);
+        }
+
+        // 拍照并生成快照
+        function takeSnapshot() {
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = video.videoWidth || 640;
+            tempCanvas.height = video.videoHeight || 480;
+            const ctx = tempCanvas.getContext('2d');
+
+            ctx.filter = canvasFilterRules[activeFilter];
+
+            ctx.translate(tempCanvas.width, 0);
+            ctx.scale(-1, 1);
+            
+            ctx.drawImage(video, 0, 0, tempCanvas.width, tempCanvas.height);
+
+            const dataURL = tempCanvas.toDataURL('image/png');
+
+            const imgElement = document.createElement('img');
+            imgElement.src = dataURL;
+            
+            const slot = document.querySelector(`.slot-${currentSlot}`);
+            slot.innerHTML = ''; 
+            slot.appendChild(imgElement);
+
+            const tempImg = new Image();
+            tempImg.src = dataURL;
+            capturedImages[currentSlot] = tempImg;
+
+            isCountingDown = false;
+
+            if (currentSlot < 4) {
+                selectSlot(currentSlot + 1);
+            } else {
+                document.querySelector(`.slot-${currentSlot}`).classList.remove('active');
+                captureBtn.disabled = true; 
+                captureBtn.style.opacity = '0.4';
+            }
+        }
+
+        // 合成与导出高清图
+        async function generateFinalPhoto() {
+            const templateImg = document.getElementById('template-img');
+
+            const width = templateImg.naturalWidth || templateImg.width || 1000;
+            const height = templateImg.naturalHeight || templateImg.height || 2900;
+
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+
+            const drawQueue = [];
+            
+            const rects = [
+                { id: 1, left: 0.08, top: 0.035, width: 0.84, height: 0.21 },
+                { id: 2, left: 0.08, top: 0.250, width: 0.84, height: 0.21 },
+                { id: 3, left: 0.08, top: 0.450, width: 0.84, height: 0.21 },
+                { id: 4, left: 0.08, top: 0.660, width: 0.84, height: 0.21 }
+            ];
+
+            rects.forEach(r => {
+                const imgObj = capturedImages[r.id];
+                drawQueue.push({
+                    type: 'photo',
+                    imageObj: imgObj, 
+                    rect: r
+                });
+            });
+
+            drawQueue.push({
+                type: 'template',
+                src: templateImg.src
+            });
+
+            try {
+                const loadedElements = await Promise.all(drawQueue.map(item => {
+                    return new Promise((resolve, reject) => {
+                        if (item.type === 'photo') {
+                            resolve(item.imageObj ? item.imageObj : null);
+                        } else {
+                            const img = new Image();
+                            if (window.location.protocol !== 'file:') {
+                                img.crossOrigin = "anonymous";
+                            }
+                            img.onload = () => resolve(img);
+                            img.onerror = () => reject(new Error(`模板加载失败`));
+                            img.src = item.src;
+                        }
+                    });
+                }));
+
+                loadedElements.forEach((img, index) => {
+                    const task = drawQueue[index];
+                    if (task.type === 'photo') {
+                        const r = task.rect;
+                        const destX = r.left * width;
+                        const destY = r.top * height;
+                        const destW = r.width * width;
+                        const destH = r.height * height;
+
+                        if (img) {
+                            drawCoverImage(ctx, img, destX, destY, destW, destH);
+                        } else {
+                            ctx.fillStyle = '#ffffff';
+                            ctx.fillRect(destX, destY, destW, destH);
+                        }
+                    } else if (task.type === 'template' && img) {
+                        ctx.drawImage(img, 0, 0, width, height);
+                    }
+                });
+
+                let finalDataUrl = "";
+                try {
+                    finalDataUrl = canvas.toDataURL('image/png');
+                } catch (canvasError) {
+                    if (window.location.protocol === 'file:') {
+                        alert("【安全拦截】本地双击运行限制了图片导出。\n解决方法：请部署到服务器运行，或在编辑器中使用 Live Server 插件。");
+                    } else {
+                        alert("图片生成遇到浏览器阻碍。");
+                    }
+                    return;
+                }
+
+                document.getElementById('final-photo-img').src = finalDataUrl;
+                document.getElementById('photo-modal').classList.add('show');
+
+            } catch (error) {
+                console.error(error);
+                alert("生成失败：" + error.message);
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('photo-modal').classList.remove('show');
+        }
+
+        function downloadImage() {
+            const finalImg = document.getElementById('final-photo-img');
+            if (!finalImg.src) return;
+
+            const link = document.createElement('a');
+            link.download = 'y2k-photo-booth.png';
+            link.href = finalImg.src;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function drawCoverImage(ctx, img, dstX, dstY, dstW, dstH) {
+            const imgW = img.width;
+            const imgH = img.height;
+            const aspectSrc = imgW / imgH;
+            const aspectDst = dstW / dstH;
+
+            let srcX, srcY, srcW, srcH;
+
+            if (aspectSrc > aspectDst) {
+                srcH = imgH;
+                srcW = imgH * aspectDst;
+                srcX = (imgW - srcW) / 2;
+                srcY = 0;
+            } else {
+                srcW = imgW;
+                srcH = imgW / aspectDst;
+                srcX = 0;
+                srcY = (imgH - srcH) / 2;
+            }
+
+            ctx.drawImage(img, srcX, srcY, srcW, srcH, dstX, dstY, dstW, dstH);
+        }
+
+        window.onload = initCamera;
+    </script>
+</body>
+</html>
